@@ -1,21 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>渡云</title>
+		<title>渡云 · 网页试玩版</title>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 		<style>
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
 	border: 0;
+	width: 100%;
+	height: 100%;
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: #2c241f;
+	background-color: #efe6cf;
 	overflow: hidden;
 	touch-action: none;
+	font-family: "KaiTi", "STKaiti", "PingFang SC", "Microsoft YaHei", serif;
 }
 
 #canvas {
@@ -26,195 +31,344 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
 #status {
-	background-color: #242424;
+	position: fixed;
+	inset: 0;
+	background: radial-gradient(circle at 50% 38%, #f6efe0 0%, #efe6cf 62%, #e2d4b5 100%);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	visibility: hidden;
+	z-index: 20;
+	transition: opacity 0.45s ease;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#status.fade-out {
+	opacity: 0;
+	pointer-events: none;
 }
 
-#status-splash.show-image--false {
-	display: none;
+.scroll-card {
+	width: min(520px, 88vw);
+	padding: 36px 34px 30px;
+	background: rgba(248, 241, 224, 0.92);
+	border: 2px solid #8a6d4b;
+	box-shadow: 0 10px 32px rgba(44, 34, 24, 0.14), inset 0 0 0 4px rgba(184, 152, 98, 0.28);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
 }
 
-#status-splash.fullsize--true {
-	height: 100%;
+.title-row {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 10px;
+}
+
+.game-title {
+	font-size: 46px;
+	letter-spacing: 12px;
+	padding-left: 12px;
+	color: #261e1a;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.seal {
+	background: #a63426;
+	color: #f9eed2;
+	font-size: 13px;
+	line-height: 1.25;
+	padding: 5px 6px;
+	border: 1px solid #d9b171;
+	letter-spacing: 2px;
+	writing-mode: vertical-rl;
+	border-radius: 2px;
+}
+
+.subtitle {
+	font-size: 15px;
+	color: #6b5642;
+	margin-bottom: 24px;
+	letter-spacing: 1px;
+}
+
+.bar-wrap {
 	width: 100%;
-	object-fit: contain;
+	height: 12px;
+	background: #dfd1b2;
+	border: 1px solid #8c6f4d;
+	padding: 2px;
+	box-sizing: border-box;
+	margin-bottom: 12px;
 }
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+.bar-fill {
+	height: 100%;
+	width: 3%;
+	background: linear-gradient(90deg, #9b3626 0%, #c68d3e 65%, #e2b862 100%);
+	transition: width 0.18s ease-out;
 }
 
-#status-progress, #status-notice {
-	display: none;
+#status-text {
+	font-size: 15px;
+	color: #3a2d24;
+	margin-bottom: 6px;
+	font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+#status-tip {
+	font-size: 12px;
+	color: #7d6954;
+	font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	display: none;
+	margin-top: 16px;
+	background: #f5e2dd;
+	border: 1px solid #a63426;
+	color: #6e1f16;
+	padding: 10px 14px;
+	font-size: 13px;
+	line-height: 1.5;
+	font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+	width: 100%;
+	box-sizing: border-box;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
 	</head>
 	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
+		<canvas id="canvas">您的浏览器不支持 Canvas，请升级 Chrome 或 Edge。</canvas>
+		<noscript>请开启浏览器 JavaScript 后体验《渡云》。</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+			<div class="scroll-card">
+				<div class="title-row">
+					<div class="game-title">渡云</div>
+					<div class="seal">渡煞还经</div>
+				</div>
+				<div class="subtitle">宋画水墨《山海经》· 航线肉鸽 × 即时小队战术</div>
+				<div class="bar-wrap"><div class="bar-fill" id="bar-fill"></div></div>
+				<div id="status-text">正在连接云海书卷…</div>
+				<div id="status-tip">首次载入约 19 MB（双线并发加速），载入后自动缓存、二次打开秒进</div>
+				<div id="status-notice"></div>
+			</div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10907764,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
+	const barFill = document.getElementById('bar-fill');
+	const statusText = document.getElementById('status-text');
+	const statusTip = document.getElementById('status-tip');
 	const statusNotice = document.getElementById('status-notice');
 
-	let initializing = true;
-	let statusMode = '';
+	const CACHE_NAME = 'duyun-web-cache-v2';
+	const IS_GH_PAGES = location.hostname.endsWith('github.io');
+	const CDN_BASE = 'https://cdn.jsdelivr.net/gh/kanhanVB/duyun-play@main/';
+	const CAN_GUNZIP = typeof DecompressionStream !== 'undefined';
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+	const ASSETS = [
+		{
+			key: 'index.wasm',
+			mime: 'application/wasm',
+			cdnUrl: CDN_BASE + 'index.v2.wasm.gz',
+			localUrl: 'index.wasm',
+			estBytes: 10059000,
+			loaded: 0,
+			total: 10059000,
+		},
+		{
+			key: 'index.pck',
+			mime: 'application/octet-stream',
+			cdnUrl: CDN_BASE + 'index.v2.pck.gz',
+			localUrl: 'index.pck',
+			estBytes: 9869000,
+			loaded: 0,
+			total: 9869000,
+		},
+	];
+
+	const memoryBuffers = {};
+
+	function updateBar(pct, text) {
+		const clamped = Math.max(3, Math.min(100, pct));
+		barFill.style.width = clamped.toFixed(1) + '%';
+		if (text) statusText.textContent = text;
 	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
+	function refreshDownloadProgress() {
+		let loaded = 0;
+		let total = 0;
+		for (const a of ASSETS) {
+			loaded += a.loaded;
+			total += Math.max(a.total, a.loaded, a.estBytes);
 		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
+		const pct = total > 0 ? (loaded / total) * 90 : 5;
+		const mbL = (loaded / 1048576).toFixed(1);
+		const mbT = (total / 1048576).toFixed(1);
+		updateBar(pct, `正在展卷入画 · ${Math.min(99, Math.round((loaded / total) * 100))}%（${mbL} / ${mbT} MB）`);
 	}
 
 	function displayFailureNotice(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
+		statusNotice.textContent = '载入失败：' + (err && err.message ? err.message : String(err)) + '（请刷新页面或换用最新版 Chrome / Edge 重试）';
+		statusNotice.style.display = 'block';
 	}
 
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+	async function gunzipIfNeeded(u8) {
+		if (u8.length >= 2 && u8[0] === 0x1f && u8[1] === 0x8b) {
+			const ds = new DecompressionStream('gzip');
+			const stream = new Blob([u8]).stream().pipeThrough(ds);
+			return await new Response(stream).arrayBuffer();
 		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
+		return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+	}
+
+	async function streamFetchBytes(url, asset, timeoutMs) {
+		const ctrl = new AbortController();
+		const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+		try {
+			const resp = await originalFetch(url, { signal: ctrl.signal, mode: url.startsWith('http') ? 'cors' : 'same-origin' });
+			if (!resp.ok) throw new Error('HTTP ' + resp.status);
+			clearTimeout(timer);
+			const cl = parseInt(resp.headers.get('Content-Length') || '0', 10);
+			if (cl > 0) asset.total = cl;
+			if (!resp.body || !resp.body.getReader) {
+				const ab = await resp.arrayBuffer();
+				asset.loaded = ab.byteLength;
+				asset.total = ab.byteLength;
+				refreshDownloadProgress();
+				return new Uint8Array(ab);
+			}
+			const reader = resp.body.getReader();
+			const chunks = [];
+			let received = 0;
+			while (true) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				chunks.push(value);
+				received += value.byteLength;
+				asset.loaded = received;
+				refreshDownloadProgress();
+			}
+			const out = new Uint8Array(received);
+			let offset = 0;
+			for (const c of chunks) {
+				out.set(c, offset);
+				offset += c.byteLength;
+			}
+			return out;
+		} catch (e) {
+			clearTimeout(timer);
+			throw e;
+		}
+	}
+
+	const originalFetch = window.fetch.bind(window);
+
+	async function loadAsset(asset, cache) {
+		const cacheReq = new Request(location.origin + location.pathname.replace(/[^/]*$/, '') + asset.key + '?v=2');
+		if (cache) {
+			try {
+				const hit = await cache.match(cacheReq);
+				if (hit && hit.ok) {
+					const ab = await hit.arrayBuffer();
+					asset.loaded = asset.estBytes;
+					asset.total = asset.estBytes;
+					refreshDownloadProgress();
+					memoryBuffers[asset.key] = ab;
+					return true;
+				}
+			} catch (_) {}
+		}
+
+		let rawBytes = null;
+		if (IS_GH_PAGES && CAN_GUNZIP) {
+			try {
+				rawBytes = await streamFetchBytes(asset.cdnUrl, asset, 15000);
+			} catch (e) {
+				console.warn('[渡云] CDN 回退到源站:', asset.key, e);
+				asset.loaded = 0;
+			}
+		}
+		if (!rawBytes) {
+			rawBytes = await streamFetchBytes(asset.localUrl, asset, 120000);
+		}
+		const finalBuf = await gunzipIfNeeded(rawBytes);
+		memoryBuffers[asset.key] = finalBuf;
+
+		if (cache) {
+			try {
+				const respToCache = new Response(finalBuf.slice(0), {
+					status: 200,
+					headers: { 'Content-Type': asset.mime, 'Content-Length': String(finalBuf.byteLength) },
+				});
+				await cache.put(cacheReq, respToCache);
+			} catch (_) {}
+		}
+		return false;
+	}
+
+	// 拦截 Godot 对 index.wasm / index.pck 的 fetch，直接瞬时返回已预载/缓存好的二进制
+	window.fetch = function (input, init) {
+		const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+		for (const a of ASSETS) {
+			if (memoryBuffers[a.key] && (urlStr === a.key || urlStr.endsWith('/' + a.key) || urlStr.includes('/' + a.key + '?'))) {
+				const buf = memoryBuffers[a.key];
+				return Promise.resolve(new Response(buf, {
+					status: 200,
+					headers: {
+						'Content-Type': a.mime,
+						'Content-Length': String(buf.byteLength),
+					},
+				}));
+			}
+		}
+		return originalFetch(input, init);
+	};
+
+	async function boot() {
+		const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+		if (missing.length !== 0) {
+			displayFailureNotice('浏览器缺少运行所需特性：' + missing.join(', '));
+			return;
+		}
+		let cache = null;
+		try {
+			if ('caches' in window) cache = await caches.open(CACHE_NAME);
+		} catch (_) {}
+
+		const hits = await Promise.all(ASSETS.map((a) => loadAsset(a, cache)));
+		if (hits.every(Boolean)) {
+			statusTip.textContent = '已命中本机缓存，正在唤醒画卷…';
+		}
+		updateBar(95, '墨卷已齐，正在唤醒山海世界…');
+
+		const engine = new Engine(GODOT_CONFIG);
+		await engine.startGame({
+			onProgress: function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					updateBar(95 + (current / total) * 5, '正在初始化水墨画布…');
 				}
 			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		});
+		updateBar(100, '启航！');
+		statusOverlay.classList.add('fade-out');
+		setTimeout(() => {
+			if (statusOverlay.parentNode) statusOverlay.remove();
+		}, 500);
 	}
+
+	boot().catch(displayFailureNotice);
 }());
 		</script>
 	</body>
 </html>
-
